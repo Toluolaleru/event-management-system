@@ -1,0 +1,11 @@
+node_modules/
+dist/
+target/
+.classpath
+.project
+.settings/
+.DS_Store
+.env
+.env.local
+*.log
+bin/
