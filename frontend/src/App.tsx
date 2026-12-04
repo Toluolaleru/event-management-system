@@ -1,12 +1,24 @@
 import { useState } from 'react';
 import { EventsPanel } from './components/EventsPanel';
 import { FinancePanel } from './components/FinancePanel';
+import { AuthPage } from './components/AuthPage';
+import { type AuthSession, getSavedSession, logoutUser } from './services/authService';
 import './App.css';
 
 type ActiveTab = 'events' | 'finance' | 'vendors';
 
 function App() {
+  const [session, setSession] = useState<AuthSession | null>(() => getSavedSession());
   const [activeTab, setActiveTab] = useState<ActiveTab>('events');
+
+  const handleLogout = () => {
+    logoutUser();
+    setSession(null);
+  };
+
+  if (!session) {
+    return <AuthPage onAuthSuccess={setSession} />;
+  }
 
   return (
     <div className="layout-shell">
@@ -51,7 +63,10 @@ function App() {
       </aside>
 
       <main className="main-workspace">
-        <header className="topbar">
+        <header
+          className="topbar"
+          style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}
+        >
           <div>
             <h1>
               {activeTab === 'events' && 'Events Directory'}
@@ -63,6 +78,28 @@ function App() {
               {activeTab === 'finance' && 'Track event expenses, settle payments, and monitor budget utilization.'}
               {activeTab === 'vendors' && 'Manage event vendors and assign services to active events.'}
             </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexShrink: 0 }}>
+            <span style={{ fontSize: '0.875rem', color: '#334155' }}>
+              Hi, <strong>{session.user.fullName}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={handleLogout}
+              style={{
+                padding: '0.45rem 0.85rem',
+                borderRadius: '8px',
+                border: '1px solid #cbd5e1',
+                backgroundColor: '#ffffff',
+                color: '#0f172a',
+                fontSize: '0.825rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Sign Out
+            </button>
           </div>
         </header>
 
